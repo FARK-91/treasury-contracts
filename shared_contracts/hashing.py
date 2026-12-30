@@ -9,8 +9,13 @@ def compute_dedup_hash(
     reference: str,
     amount: Decimal,
     currency: str,
+    occurrence_index: int = 0,
 ) -> str:
-    """Calcula un hash SHA-256 determinístico para deduplicación de movimientos."""
+    """Calcula un hash SHA-256 determinístico para deduplicación de movimientos.
+
+    `occurrence_index` distingue movimientos legítimamente idénticos dentro del
+    mismo extracto (por defecto 0).
+    """
     normalized_amount = f"{Decimal(amount):.2f}"
     payload = "|".join(
         [
@@ -19,6 +24,7 @@ def compute_dedup_hash(
             reference.strip(),
             normalized_amount,
             currency.strip().upper(),
+            str(occurrence_index),
         ]
     )
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()

@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 class BankMovementContract(BaseModel):
@@ -16,6 +16,11 @@ class BankMovementContract(BaseModel):
     currency: str = Field(min_length=3, max_length=3)
     erp_statement_line_id: str | None = None
     movement_type: Literal["credit", "debit"]
+
+    @field_validator("currency")
+    @classmethod
+    def normalize_currency(cls, value: str) -> str:
+        return value.strip().upper()
 
     @model_validator(mode="after")
     def validate_sign_convention(self) -> "BankMovementContract":

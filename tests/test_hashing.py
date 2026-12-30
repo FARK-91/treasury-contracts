@@ -36,11 +36,21 @@ class TestComputeDedupHash(unittest.TestCase):
             currency="VES",
         )
 
+        diff_occurrence = compute_dedup_hash(
+            bank_account_number="0134-0001-01-0001234567",
+            movement_date=date(2026, 12, 1),
+            reference="REF-001",
+            amount=Decimal("1250.50"),
+            currency="VES",
+            occurrence_index=1,
+        )
+
         self.assertIsInstance(base, str)
         self.assertEqual(len(base), 64)
         self.assertEqual(base, same)
         self.assertNotEqual(base, diff_ref)
         self.assertNotEqual(base, diff_amount)
+        self.assertNotEqual(base, diff_occurrence)
 
 
 if __name__ == "__main__":
