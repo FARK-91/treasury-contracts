@@ -12,9 +12,9 @@ Contrato compartido entre **Track A (MVP 1 — Ingesta)** y **Track B (MVP 2 —
 |---|---|---|
 | 1 | `erp_statement_line_id` | `VARCHAR(128) NULL` en `ingestion.bank_movements`. Permite correlacionar el movimiento bancario con la línea del extracto en el ERP cuando exista. |
 | 2 | `bank_account_number` + `currency` | `VARCHAR(64) NOT NULL` + `CHAR(3) NOT NULL` (código ISO 4217 en mayúsculas, ej. `VES`, `USD`). |
-| 3 | Tabla de documentos `.md` con `pgvector` | `ingestion.markdown_documents` con columna `embedding vector(1536)`. Modelo/dimensión propuestos para el arranque (ej. `text-embedding-3-small`, 1536 dims); confirmar con Track A antes del tag `v1.0.0`. |
-| 4 | `dedup_hash` | `CHAR(64) NOT NULL UNIQUE`. Calculado exclusivamente mediante `shared_contracts.hashing.compute_dedup_hash()` (SHA-256 sobre `bank_account_number|movement_date|reference|amount_2dec|currency`). |
-| 5 | `NUMERIC(18,2)` + convención de signos | `amount NUMERIC(18,2) NOT NULL`. **Cargo (`debit`) = negativo (`< 0`)**. **Abono (`credit`) = positivo (`> 0`)**. Validado por `CHECK` en PostgreSQL y por `BankMovementContract` en Pydantic. |
+| 3 | Tabla de documentos `.md` con `pgvector` | `ingestion.markdown_documents` con columna `embedding vector(1536)` (aprobado por Track A). |
+| 4 | `dedup_hash` | `CHAR(64) NOT NULL UNIQUE`. Calculado exclusivamente mediante `shared_contracts.hashing.compute_dedup_hash()` (SHA-256 sobre `bank_account_number\|movement_date\|reference\|amount_2dec\|currency\|occurrence_index`). `occurrence_index` (por defecto `0`) distingue movimientos legítimamente idénticos dentro del mismo extracto. |
+| 5 | `NUMERIC(18,2)` + convención de signos | `amount NUMERIC(18,2) NOT NULL`. **Cargo (`debit`) = negativo (`< 0`)**. **Abono (`credit`) = positivo (`> 0`)** (aprobado por Track A). Validado por `CHECK` en PostgreSQL y por `BankMovementContract` en Pydantic (que además normaliza `currency` a mayúsculas). |
 
 ## 3. Control de cambios (SemVer)
 Tras etiquetar `v1.0.0`, todo cambio al esquema `ingestion` requiere PR en `treasury-contracts` con aprobación de **Track A y PM**:

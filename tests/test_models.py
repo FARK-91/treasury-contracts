@@ -34,6 +34,18 @@ class TestBankMovementContract(unittest.TestCase):
         self.assertEqual(debit.amount, Decimal("-250.00"))
         self.assertEqual(debit.erp_statement_line_id, "ODOO-STMT-42")
 
+    def test_normalizes_currency_to_uppercase(self) -> None:
+        movement = BankMovementContract(
+            bank_account_number="0134-0001-01-0001234567",
+            movement_date=date(2026, 12, 1),
+            reference="REF-106",
+            description="Moneda en minusculas",
+            amount=Decimal("50.00"),
+            currency="ves",
+            movement_type="credit",
+        )
+        self.assertEqual(movement.currency, "VES")
+
     def test_rejects_more_than_two_decimals_or_overflow(self) -> None:
         with self.assertRaises(ValidationError):
             BankMovementContract(
