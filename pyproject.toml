@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "treasury-contracts"
+version = "1.0.0"
+description = "Contrato compartido Pydantic y DDL ingestion entre Track A (Ingesta) y Track B (Conciliación)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["shared_contracts*"]
